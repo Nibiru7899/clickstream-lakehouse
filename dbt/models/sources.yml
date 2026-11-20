@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Hive-partitioned Bronze Parquet written by `make ingest` (typed, UTC).
+    meta:
+      external_location: "read_parquet('{{ var(\"bronze_glob\") }}', hive_partitioning = true)"
+    tables:
+      - name: events
+        description: One row per raw event that passed the hard rules. Duplicates still present.

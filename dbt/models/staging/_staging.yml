@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_rees46__events
+    description: >
+      Bronze events with exact duplicates removed, brand lower-cased, category split into three
+      levels ('unknown' when missing) and three flags. Flags never drop rows.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              [event_time, event_type, product_id, user_id, user_session, price, category_id]
+    columns:
+      - name: event_time
+        description: When the event happened, UTC.
+        tests: [not_null]
+      - name: event_date
+        description: UTC calendar date of the event.
+        tests: [not_null]
+      - name: event_type
+        description: view, cart or purchase.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [view, cart, purchase]
+      - name: price
+        description: Price in the store currency, always greater than 0.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: true
+      - name: user_id
+        tests: [not_null]
+      - name: product_id
+        tests: [not_null]
+      - name: is_brand_missing
+        description: True when the raw brand was empty.
+      - name: is_price_outlier
+        description: True when price is above the `price_outlier_threshold` var. Row is kept.
+      - name: is_bot_user
+        description: True when the user has more than `bot_events_per_day` events on this day.

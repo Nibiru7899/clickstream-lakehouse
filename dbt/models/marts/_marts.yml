@@ -1,0 +1,242 @@
+version: 2
+
+models:
+  - name: fct_funnel_daily
+    description: One row per UTC day with event, user and session counts and revenue.
+    config:
+      contract: { enforced: true }
+    columns:
+      - name: event_date
+        data_type: date
+        description: UTC day.
+        tests: [unique, not_null]
+      - name: view_events
+        data_type: bigint
+        description: Number of view events that day.
+      - name: cart_events
+        data_type: bigint
+        description: Number of add-to-cart events that day.
+      - name: purchase_events
+        data_type: bigint
+        description: Number of purchase events that day.
+      - name: active_users
+        data_type: bigint
+        description: Distinct users with at least one event that day.
+      - name: active_sessions
+        data_type: bigint
+        description: Distinct rebuilt sessions with an event that day (a session crossing midnight counts on both days).
+      - name: purchasing_users
+        data_type: bigint
+        description: Distinct users with a purchase that day.
+      - name: revenue
+        data_type: decimal(18,2)
+        description: Sum of price over purchase events.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: { min_value: 0 }
+      - name: bot_events
+        data_type: bigint
+        description: Events from users flagged as bots that day.
+
+  - name: fct_session_funnel
+    description: >
+      Two funnels per day. any_order counts sessions; strict counts (user, product) pairs with
+      view -> cart -> purchase each inside 24 hours.
+    config:
+      contract: { enforced: true }
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: { combination_of_columns: [event_date, funnel_mode] }
+    columns:
+      - name: event_date
+        data_type: date
+        description: Day the session started (any_order) or the pair's first view happened (strict).
+        tests: [not_null]
+      - name: funnel_mode
+        data_type: varchar
+        description: any_order or strict.
+        tests:
+          - accepted_values: { arguments: { values: [any_order, strict] } }
+      - name: unit
+        data_type: varchar
+        description: What is counted, a session or a user_product pair.
+      - name: view_units
+        data_type: bigint
+        description: Units with a view.
+      - name: view_cart_units
+        data_type: bigint
+        description: Units with a view and then a cart.
+      - name: cart_units
+        data_type: bigint
+        description: Units with a cart.
+      - name: cart_purchase_units
+        data_type: bigint
+        description: Units with a cart and a purchase.
+      - name: cart_rate
+        data_type: double
+        description: Share of viewing units that also added to cart.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: { min_value: 0, max_value: 1 }
+      - name: purchase_rate
+        data_type: double
+        description: Share of carting units that also purchased.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: { min_value: 0, max_value: 1 }
+
+  - name: fct_cart_abandonment
+    description: Carted (user, product) pairs per day and category, and how many were abandoned.
+    config:
+      contract: { enforced: true }
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: { combination_of_columns: [event_date, cat_l1, cat_l2, cat_l3] }
+    columns:
+      - name: event_date
+        data_type: date
+        description: Day of the cart event.
+        tests: [not_null]
+      - name: cat_l1
+        data_type: varchar
+        description: Top-level category, 'unknown' when missing.
+      - name: cat_l2
+        data_type: varchar
+        description: Second-level category.
+      - name: cat_l3
+        data_type: varchar
+        description: Third-level category.
+      - name: carted_pairs
+        data_type: bigint
+        description: Carted user-product pairs (first cart of the day).
+      - name: abandoned_pairs
+        data_type: bigint
+        description: Pairs with no purchase of that product by that user within 24 hours.
+      - name: abandonment_rate
+        data_type: double
+        description: Abandoned pairs divided by carted pairs.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: { min_value: 0, max_value: 1 }
+      - name: abandoned_value
+        data_type: decimal(18,2)
+        description: Sum of the cart-time price of abandoned pairs.
+
+  - name: fct_cohort_retention_weekly
+    description: >
+      Weekly cohorts by first active week. Burn-in weeks and weeks not fully inside the data are
+      excluded.
+    config:
+      contract: { enforced: true }
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: { combination_of_columns: [cohort_week, weeks_since] }
+    columns:
+      - name: cohort_week
+        data_type: date
+        description: Monday of the week the users were first seen.
+        tests: [not_null]
+      - name: weeks_since
+        data_type: integer
+        description: Weeks after the cohort week (0 = the cohort week).
+      - name: cohort_size
+        data_type: bigint
+        description: Users in the cohort.
+      - name: active_users
+        data_type: bigint
+        description: Cohort users active that week.
+      - name: retention_rate
+        data_type: double
+        description: Active users divided by cohort size.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: { min_value: 0, max_value: 1 }
+
+  - name: dim_products
+    description: One row per product with latest category and brand and price statistics.
+    config:
+      contract: { enforced: true }
+    columns:
+      - name: product_id
+        data_type: bigint
+        description: Product key.
+        tests: [unique, not_null]
+      - name: category_id
+        data_type: bigint
+        description: Latest category id.
+      - name: cat_l1
+        data_type: varchar
+        description: Latest top-level category.
+      - name: cat_l2
+        data_type: varchar
+        description: Latest second-level category.
+      - name: cat_l3
+        data_type: varchar
+        description: Latest third-level category.
+      - name: brand
+        data_type: varchar
+        description: Latest non-missing brand, NULL if never known.
+      - name: min_price
+        data_type: decimal(12,2)
+        description: Lowest price seen.
+      - name: max_price
+        data_type: decimal(12,2)
+        description: Highest price seen.
+      - name: median_price
+        data_type: decimal(12,2)
+        description: Median price seen.
+      - name: distinct_prices
+        data_type: bigint
+        description: Number of different prices seen (more than 1 means the price changed).
+      - name: first_seen_at
+        data_type: timestamp with time zone
+        description: First event for this product, UTC.
+      - name: last_seen_at
+        data_type: timestamp with time zone
+        description: Last event for this product, UTC.
+      - name: views
+        data_type: bigint
+        description: View events.
+      - name: carts
+        data_type: bigint
+        description: Cart events.
+      - name: purchases
+        data_type: bigint
+        description: Purchase events.
+
+  - name: dim_users
+    description: One row per user with activity totals and a bot flag.
+    config:
+      contract: { enforced: true }
+    columns:
+      - name: user_id
+        data_type: bigint
+        description: User key.
+        tests: [unique, not_null]
+      - name: first_seen_at
+        data_type: timestamp with time zone
+        description: First event, UTC.
+      - name: last_seen_at
+        data_type: timestamp with time zone
+        description: Last event, UTC.
+      - name: active_days
+        data_type: bigint
+        description: Distinct UTC days with an event.
+      - name: events
+        data_type: bigint
+        description: All events.
+      - name: views
+        data_type: bigint
+        description: View events.
+      - name: carts
+        data_type: bigint
+        description: Cart events.
+      - name: purchases
+        data_type: bigint
+        description: Purchase events.
+      - name: revenue
+        data_type: decimal(18,2)
+        description: Sum of price over the user's purchases.
+      - name: is_bot_user
+        data_type: boolean
+        description: True if the user was flagged as a bot on any day.

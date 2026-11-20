@@ -1,0 +1,38 @@
+# data & artifacts
+data/**
+!data/**/
+!data/**/.gitkeep
+mlruns/
+models/*
+!models/.gitkeep
+*.parquet
+*.csv.gz
+*.tsv
+*.duckdb
+*.onnx
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# secrets
+.env
+kaggle.json
+# terraform
+.terraform/
+*.tfstate*
+*.tfvars
+# dbt
+dbt/target/
+dbt/logs/
+
+# generated
+dbt/dbt_packages/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+benchmarks/results/fixture/
+dbt/.user.yml
+!tests/fixtures/*.csv.gz

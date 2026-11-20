@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: int_sessions_rebuilt
+    description: >
+      Every deduplicated event with a rebuilt session. New session when the gap to the user's
+      previous event is more than 30 minutes, or when the provided user_session changes between
+      two non-NULL values.
+    columns:
+      - name: session_id
+        description: Hash of (user_id, session_start). Stable across runs.
+        tests: [not_null]
+      - name: session_start
+        description: Time of the first event of the rebuilt session.
+        tests: [not_null]
+      - name: event_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: [view, cart, purchase]

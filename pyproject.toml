@@ -1,0 +1,37 @@
+[project]
+name = "clickstream-lakehouse"
+version = "0.1.0"
+description = "Out-of-core lakehouse over the REES46 clickstream"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "duckdb>=1.1",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "structlog>=24.1",
+  "dbt-core>=1.8",
+  "dbt-duckdb>=1.8",
+  "dagster>=1.8",
+  "dagster-dbt>=0.24",
+  "dagster-webserver>=1.8",
+  "kaggle>=1.6",
+  "psutil>=5.9",
+  "boto3>=1.44.7",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.5", "mypy>=1.10", "pytest>=8", "sqlfluff>=3.1", "sqlfluff-templater-dbt>=3.1", "pre-commit>=3.7", "detect-secrets>=1.5"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+strict = true
+files = ["ingestion", "orchestration"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+markers = ["slow: full-size tests, excluded from CI"]
+addopts = "-m 'not slow'"
+testpaths = ["tests"]
+pythonpath = ["."]
