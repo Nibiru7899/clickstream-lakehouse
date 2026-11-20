@@ -4,9 +4,9 @@ MONTH ?= 2019-Oct
 DBT = cd dbt && uv run dbt
 DBT_ARGS = --profiles-dir .
 CI_DATA = data/tmp/ci
-CI_VARS = {bronze_glob: ../data/tmp/ci/bronze/*/*.parquet}
+CI_VARS = {bronze_glob: ../data/tmp/ci/bronze/*/*.parquet, quarantine_glob: ../data/tmp/ci/quarantine/*.parquet}
 
-.PHONY: setup data ingest transform test bench run lint-sql aws-plan aws-up publish athena-bench aws-down
+.PHONY: setup data ingest transform test bench run dashboard lint-sql aws-plan aws-up publish athena-bench aws-down
 
 setup:
 	uv sync
@@ -32,9 +32,14 @@ test:
 
 bench:
 	uv run python -m benchmarks.run
+	uv run python -m benchmarks.inject_readme
 
 run:
+	$(DBT) parse $(DBT_ARGS)
 	uv run dagster dev -m orchestration.definitions
+
+dashboard:
+	cd dashboards && npm install && npm run sources && npm run dev
 
 lint-sql:
 	uv run sqlfluff lint dbt/models

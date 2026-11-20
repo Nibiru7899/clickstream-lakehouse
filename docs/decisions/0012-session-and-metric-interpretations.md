@@ -1,4 +1,4 @@
-# 0002 — How the frozen metric definitions were made executable
+# 0012 — How the frozen metric definitions were made executable
 
 CONTEXT §6 fixes the definitions. Where the text left room, these are the exact choices
 implemented in `dbt/models`. None changes a definition; each makes one precise.

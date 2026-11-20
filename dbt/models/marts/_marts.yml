@@ -240,3 +240,64 @@ models:
       - name: is_bot_user
         data_type: boolean
         description: True if the user was flagged as a bot on any day.
+
+  - name: fct_dq_quality_monthly
+    description: Data-quality rates per UTC month (share of events), plus the latest event time.
+    config:
+      contract: { enforced: true }
+    columns:
+      - name: month
+        data_type: varchar
+        description: UTC month as YYYY-MM.
+        tests: [unique, not_null]
+      - name: events
+        data_type: bigint
+        description: Deduplicated events in the month.
+      - name: brand_missing_rate
+        data_type: double
+        description: Share of events with no brand.
+      - name: category_missing_rate
+        data_type: double
+        description: Share of events with no category code.
+      - name: session_missing_rate
+        data_type: double
+        description: Share of events with no provided user_session.
+      - name: bot_event_share
+        data_type: double
+        description: Share of events from users flagged as bots on that day.
+      - name: price_outlier_share
+        data_type: double
+        description: Share of events with a price above the outlier threshold.
+      - name: last_event_at
+        data_type: timestamp with time zone
+        description: Time of the newest event in the month, UTC (freshness).
+
+  - name: fct_dq_quarantine
+    description: Rows rejected at ingest, by month and reason.
+    config:
+      contract: { enforced: true }
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: { combination_of_columns: [month, reject_reason] }
+    columns:
+      - name: month
+        data_type: varchar
+        description: Source month, for example 2019-Oct.
+        tests: [not_null]
+      - name: reject_reason
+        data_type: varchar
+        description: Why the row was rejected.
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - unparseable_event_time
+                  - invalid_event_type
+                  - null_user_id
+                  - null_product_id
+                  - invalid_category_id
+                  - invalid_price
+                  - non_positive_price
+      - name: row_count
+        data_type: bigint
+        description: Rejected rows.

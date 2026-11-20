@@ -1,0 +1,20 @@
+{
+  "name": "clickstream-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sources": "evidence sources",
+    "dev": "evidence dev",
+    "build": "evidence build",
+    "build:strict": "evidence build:strict"
+  },
+  "dependencies": {
+    "@evidence-dev/core-components": "latest",
+    "@evidence-dev/duckdb": "latest",
+    "@evidence-dev/evidence": "latest"
+  },
+  "overrides": {
+    "jsonwebtoken": "9.0.0"
+  }
+}

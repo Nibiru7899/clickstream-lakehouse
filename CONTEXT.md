@@ -29,7 +29,7 @@
 
 ## 2. Data facts
 
-**Source.** Kaggle "eCommerce behavior data from multi category store" (REES46 Marketing Platform), **2019-Oct and 2019-Nov only**, as plain uncompressed `.csv` (Oct 5.7 GB, Nov 9.0 GB; checked with `kaggle datasets files` on 2026-11-20). This corrects an earlier assumption of Oct 2019 – Apr 2020 as `.csv.gz`; that range belongs to the sibling cosmetics-shop dataset. We use the two months available, so weekly retention has about 8 weeks of follow-up (ADR 0001). Disk (D: 290 GB free) is not a constraint.
+**Source.** Kaggle "eCommerce behavior data from multi category store" (REES46 Marketing Platform), **2019-Oct and 2019-Nov only**, as plain uncompressed `.csv` (Oct 5.7 GB, Nov 9.0 GB; checked with `kaggle datasets files` on 2026-11-20). This corrects an earlier assumption of Oct 2019 – Apr 2020 as `.csv.gz`; that range belongs to the sibling cosmetics-shop dataset. We use the two months available, so weekly retention has about 8 weeks of follow-up (ADR 0011). Disk (D: 290 GB free) is not a constraint.
 
 | Column | Raw type | Target type | Notes / quirks |
 |---|---|---|---|

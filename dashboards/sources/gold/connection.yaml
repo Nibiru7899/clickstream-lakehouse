@@ -1,0 +1,7 @@
+# Read-only view of the Gold marts built by `make transform`.
+# Path is relative to this folder. Do not run `make transform` while the dashboard is
+# refreshing its sources: DuckDB allows one writer.
+name: gold
+type: duckdb
+options:
+  filename: ../../../data/gold.duckdb

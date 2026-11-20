@@ -1,4 +1,4 @@
-# 0001 — Two months of data, plain CSV
+# 0011 — Two months of data, plain CSV
 
 **Context.** The plan assumed three months (Oct–Dec 2019) as `.csv.gz`. `kaggle datasets files
 mkechinov/ecommerce-behavior-data-from-multi-category-store` (2026-11-20) lists only

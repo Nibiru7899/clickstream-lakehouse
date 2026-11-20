@@ -33,12 +33,15 @@ def download_months(settings: Settings, months: list[str]) -> None:
         csv = settings.raw_dir / f"{month}.csv"
         if csv.exists() or (settings.raw_dir / f"{month}.csv.gz").exists():
             continue
-        subprocess.run(
-            ["kaggle", "datasets", "download", DATASET, "-f", f"{month}.csv",
-             "-p", str(settings.raw_dir), "--quiet"],
-            check=True,
-        )  # fmt: skip
         zipped = settings.raw_dir / f"{month}.csv.zip"
+        partial = settings.raw_dir / f"{month}.csv.zip.kaggle-partial"
+        if not zipped.exists() or partial.exists():
+            # No --quiet: it once stalled silently at 0 bytes. Progress output is the evidence.
+            subprocess.run(
+                ["kaggle", "datasets", "download", DATASET, "-f", f"{month}.csv",
+                 "-p", str(settings.raw_dir)],
+                check=True,
+            )  # fmt: skip
         if zipped.exists():
             with zipfile.ZipFile(zipped) as z:
                 z.extractall(settings.raw_dir)

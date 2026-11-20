@@ -13,6 +13,7 @@ clean-targets: ["../data/tmp/dbt_target", "dbt_packages"]
 
 vars:
   bronze_glob: "../data/bronze/*/*.parquet"
+  quarantine_glob: "../data/quarantine/*.parquet"
   session_gap_minutes: 30
   bot_events_per_day: 1000      # flag only, rows are kept
   price_outlier_threshold: 2000 # flag only, rows are kept
