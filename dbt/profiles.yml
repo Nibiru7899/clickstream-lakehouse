@@ -4,14 +4,21 @@ clickstream:
     local:
       type: duckdb
       path: ../data/gold.duckdb
-      threads: 8
-      settings:
+      # One model at a time: concurrent heavy models share one 4 GB limit and run out of memory.
+      threads: 1
+      # temp_directory goes in config_options (applied once when the DuckDB instance is
+      # created). Under `settings` dbt re-applies it on every thread's connection and DuckDB
+      # refuses to switch it after a spill has started. Without it, large models run out of
+      # memory instead of spilling.
+      config_options:
+        temp_directory: ../data/tmp/dbt_spill
         memory_limit: 4GB
-        temp_directory: ../data/tmp
+        # DuckDB's own thread count (dbt's `threads` above is how many models run at once).
+        # Left at the default (all cores) the per-thread buffers exhaust the 4 GB limit.
+        threads: 4
     ci:
       type: duckdb
       path: ../data/tmp/ci.duckdb
       threads: 2
       settings:
         memory_limit: 1GB
-        temp_directory: ../data/tmp

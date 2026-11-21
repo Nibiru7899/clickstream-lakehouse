@@ -7,7 +7,7 @@ select
     arg_max(brand, event_time) filter (where brand is not null) as brand,
     min(price) as min_price,
     max(price) as max_price,
-    cast(median(price) as decimal(12, 2)) as median_price,
+    cast(avg(price) as decimal(12, 2)) as avg_price,
     count(distinct price) as distinct_prices,
     min(event_time) as first_seen_at,
     max(event_time) as last_seen_at,

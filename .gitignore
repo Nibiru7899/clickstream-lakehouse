@@ -36,3 +36,5 @@ dbt/dbt_packages/
 benchmarks/results/fixture/
 dbt/.user.yml
 !tests/fixtures/*.csv.gz
+infra/terraform/tfplan
+*.tfplan

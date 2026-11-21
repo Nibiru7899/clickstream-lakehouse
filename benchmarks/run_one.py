@@ -10,7 +10,7 @@ import psutil
 
 from benchmarks.queries import sql
 
-THREADS = 8
+THREADS = 4
 MEMORY = "4GB"
 
 
@@ -26,8 +26,10 @@ def main() -> None:
     ap.add_argument("--paths", required=True, help="JSON: raw, bronze, gold")
     a = ap.parse_args()
     paths = json.loads(a.paths)
-    con = duckdb.connect(paths["gold"] if a.layer == "gold" else ":memory:", read_only=False)
+    gold = a.layer == "gold"
+    con = duckdb.connect(paths["gold"] if gold else ":memory:", read_only=gold)
     con.execute(f"SET memory_limit='{MEMORY}'")
+    con.execute(f"SET temp_directory='{paths['spill']}'")
     con.execute(f"SET threads={THREADS}")
     text = sql(a.query, a.layer, paths)
     start = time.perf_counter()

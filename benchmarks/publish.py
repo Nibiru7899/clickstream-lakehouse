@@ -26,6 +26,7 @@ def main() -> int:
         return 2
     s = Settings()
     out = s.tmp_dir / "gold_export"
+    out.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect((s.data_dir / "gold.duckdb").as_posix(), read_only=True)
     for t in PARTITIONED:
         con.execute(

@@ -182,9 +182,9 @@ models:
       - name: max_price
         data_type: decimal(12,2)
         description: Highest price seen.
-      - name: median_price
+      - name: avg_price
         data_type: decimal(12,2)
-        description: Median price seen.
+        description: Average price seen (mean over all events; an exact median ran out of memory at 109M rows).
       - name: distinct_prices
         data_type: bigint
         description: Number of different prices seen (more than 1 means the price changed).

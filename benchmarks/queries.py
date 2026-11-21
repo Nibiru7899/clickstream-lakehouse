@@ -6,7 +6,10 @@ from ingestion.bronze import CLASSIFY_SQL, RAW_COLUMNS
 QUERIES = ["daily_funnel", "top_abandoned_categories", "weekly_retention"]
 LAYERS = ["raw", "bronze", "gold"]
 
-EVENT_COLS = "event_time, event_date, event_type, product_id, category_code, price, user_id"
+EVENT_COLS = (
+    "event_time, event_date, event_type, product_id, category_id, category_code, brand, price, "
+    "user_id, user_session"
+)
 
 
 def events_cte(layer: str, paths: dict[str, str]) -> str:
@@ -23,8 +26,9 @@ def events_cte(layer: str, paths: dict[str, str]) -> str:
         f"classified as ({CLASSIFY_SQL}),\n"
         "ev0 as (select distinct _ts at time zone 'UTC' as event_time, "
         "cast(_ts as date) as event_date, event_type, cast(product_id as bigint) as product_id, "
-        "category_code, cast(price as decimal(12, 2)) as price, "
-        "cast(user_id as bigint) as user_id from classified where reject_reason is null)"
+        "cast(category_id as bigint) as category_id, category_code, brand, "
+        "cast(price as decimal(12, 2)) as price, cast(user_id as bigint) as user_id, "
+        "user_session from classified where reject_reason is null)"
     )
 
 

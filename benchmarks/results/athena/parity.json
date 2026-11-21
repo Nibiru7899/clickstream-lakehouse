@@ -1,0 +1,35 @@
+{
+  "fct_funnel_daily": {
+    "athena": [
+      "61",
+      "505126293.44"
+    ],
+    "duckdb": [
+      "61",
+      "505126293.44"
+    ],
+    "equal": true
+  },
+  "fct_cart_abandonment": {
+    "athena": [
+      "5634",
+      "413208529.70"
+    ],
+    "duckdb": [
+      "5634",
+      "413208529.70"
+    ],
+    "equal": true
+  },
+  "fct_cohort_retention_weekly": {
+    "athena": [
+      "28",
+      "6761555"
+    ],
+    "duckdb": [
+      "28",
+      "6761555"
+    ],
+    "equal": true
+  }
+}

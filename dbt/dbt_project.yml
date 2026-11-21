@@ -22,7 +22,7 @@ vars:
 models:
   clickstream:
     staging:
-      +materialized: view
+      +materialized: table  # dedup once; as a view every test re-ran it (OOM at 4 GB), see ADR 0013
     intermediate:
       +materialized: table
     marts:

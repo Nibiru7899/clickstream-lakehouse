@@ -1,6 +1,6 @@
 # CONTEXT.md — 01-clickstream-lakehouse (engineering design doc)
 
-> Status: design, pre-implementation. Numbers marked **(verify)** are from memory or secondary sources and must be replaced with measured values in Session 1.
+> Status: Session 1 measured values replace the earlier **(verify)** items in section 2 (source: `docs/PROGRESS.md`, measured 2026-11-21 on Oct + Nov 2019). Items still marked **(verify)** elsewhere in this file are not yet measured.
 
 ---
 
@@ -36,27 +36,27 @@
 | `event_time` | string `YYYY-MM-DD HH:MM:SS UTC` | `TIMESTAMPTZ` (UTC) | literal ` UTC` suffix; parse with an explicit format, don't sniff |
 | `event_type` | string | `VARCHAR` enum {view, cart, purchase} | the sibling "cosmetics" dataset also has `remove_from_cart`; assert accepted values and quarantine others |
 | `product_id` | int | `BIGINT` | |
-| `category_id` | int (up to ~19 digits) | `BIGINT` (or `HUGEINT`/`VARCHAR`; **verify max value fits in int64**) | |
-| `category_code` | string, dotted taxonomy (`electronics.smartphone`) | `VARCHAR` nullable → split into `cat_l1..l3` | **large share NULL (verify %)**; keep the rows and bucket as `unknown` |
-| `brand` | string | `VARCHAR` nullable, lower-cased | **many NULLs (verify %)** |
-| `price` | float | `DECIMAL(12,2)` | 0 or negative values exist (verify) → quarantine; extreme highs exist → flag, don't drop |
+| `category_id` | int (up to ~19 digits) | `BIGINT` (or `HUGEINT`/`VARCHAR`; **measured: fits in int64**: every row in both months passed the BIGINT cast, 0 rejects) | |
+| `category_code` | string, dotted taxonomy (`electronics.smartphone`) | `VARCHAR` nullable → split into `cat_l1..l3` | **measured NULL: 31.8% (Oct), 32.4% (Nov)**; keep the rows and bucket as `unknown` |
+| `brand` | string | `VARCHAR` nullable, lower-cased | **measured NULL: 14.3% (Oct), 13.4% (Nov)** |
+| `price` | float | `DECIMAL(12,2)` | measured: 0 or negative prices exist, 68,673 rows in Oct and 188,088 in Nov (0.16% and 0.28% of raw), the only quarantine reason → quarantine; extreme highs exist → flag, don't drop |
 | `user_id` | int | `BIGINT` | |
-| `user_session` | UUID string | `VARCHAR` | occasionally NULL (verify count) |
+| `user_session` | UUID string | `VARCHAR` | measured NULL: 2 rows (Oct) and about 10 (Nov) |
 
-**Volumes (all verify after download):**
+**Volumes (measured; compressed column is the uncompressed CSV, which is what Kaggle serves):**
 
-| Month | Compressed | Rows |
-|---|---|---|
-| 2019-Oct | ~1.6 GB | ~42.4M |
-| 2019-Nov | ~2.7 GB | ~67.5M |
+| Month | CSV size | Raw rows | Exact duplicates removed in staging |
+|---|---|---|---|
+| 2019-Oct | 5.67 GB | 42,448,764 | 30,217 |
+| 2019-Nov | 9.01 GB | 67,501,979 | 100,418 |
 | 2019-Dec | not published for this store | n/a |
 
-All 7 months total about 285M rows (verify). Expected Bronze Parquet with zstd is roughly 0.5–0.7× the gzip size (verify). Record actual values in `data/raw/MANIFEST.json` and the README.
+Two months total 109,950,743 raw rows (109,563,347 after dedup). The Bronze size against the CSV is in `benchmarks/report.md`. File sizes and sha256 are in `data/raw/MANIFEST.json`.
 
 **Known quirks to test for:**
 - Exact-duplicate rows.
 - `cart` events with no prior `view` in the session.
-- `purchase` with no `cart`. In this dataset purchases often appear without a cart event (verify rate), which breaks naïve strictly ordered funnels.
+- `purchase` with no `cart`. In this dataset purchases often appear without a cart event (measured: 33.1% of purchasing sessions over both months, but 53.7% in Oct against about 16% in Nov, ADR 0005), which breaks naïve strictly ordered funnels.
 - Multiple purchases of the same product per session.
 - A few users with enormous event counts (bots or scrapers).
 - Price of the same `product_id` changing over time, which motivates the SCD2 snapshot.
