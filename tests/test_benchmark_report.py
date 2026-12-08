@@ -33,7 +33,7 @@ def test_report_flags_unequal_results(tmp_path: Path) -> None:
     target = tmp_path / "report.md"
     write_report(tmp_path, target)
     text = target.read_text()
-    assert "| Bronze Parquet | 1.000 |" in text
+    assert "| Bronze Parquet | 1.000 | 5.0x |" in text
     assert text.count("| yes |") == 2  # gold vs itself, and bronze
     assert text.count("| NO |") == 1  # raw differs from gold
 
@@ -63,3 +63,27 @@ def test_inject_requires_markers(tmp_path: Path) -> None:
     report.write_text("# x\n", encoding="utf-8")
     with pytest.raises(ValueError):
         inject(readme, report)
+
+
+def test_report_includes_athena_section_when_present(tmp_path: Path) -> None:
+    (tmp_path / "daily_funnel__gold.json").write_text(
+        json.dumps(_rec("daily_funnel", "gold", "a", 0.1))
+    )
+    athena = tmp_path / "athena"
+    athena.mkdir()
+    (athena / "daily_funnel.json").write_text(
+        json.dumps(
+            {"query": "daily_funnel", "bytes_scanned": 12200, "engine_ms": 527, "usd": 6.1e-08}
+        )
+    )
+    (athena / "parity.json").write_text(
+        json.dumps(
+            {"fct_funnel_daily": {"athena": ["61", "5"], "duckdb": ["61", "5"], "equal": True}}
+        )
+    )
+    target = tmp_path / "report.md"
+    write_report(tmp_path, target)
+    text = target.read_text(encoding="utf-8")
+    assert "## Athena on S3 Gold" in text
+    assert "| daily funnel | 12,200 | 527 |" in text
+    assert "| fct_funnel_daily | 61 / 5 | 61 / 5 | yes |" in text

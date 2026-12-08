@@ -91,7 +91,7 @@ carts as (
         (next_purchase_t is null or next_purchase_t - event_time > interval 24 hour) as ab
     from w where event_type = 'cart'
     qualify row_number() over (
-        partition by user_id, product_id, event_date order by event_time) = 1
+        partition by user_id, product_id, event_date order by event_time, price) = 1
 )
 select cat_l1, cat_l2, cat_l3,
     count(*) filter (where ab) as abandoned_pairs,

@@ -1,0 +1,14 @@
+{
+  "query": "daily_funnel",
+  "layer": "gold",
+  "runs": 2,
+  "first_run_s": 0.014468999987002462,
+  "median_s": 0.009531349991448224,
+  "p95_s": 0.014468999987002462,
+  "peak_rss_mb": 74.99609375,
+  "layer_size_mb": 10284.3,
+  "rows": 61,
+  "digest": "e42691f8e5b0293140ced0866b456254",
+  "threads": 4,
+  "source": "gold"
+}

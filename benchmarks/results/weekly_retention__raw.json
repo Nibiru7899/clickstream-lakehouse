@@ -1,0 +1,14 @@
+{
+  "query": "weekly_retention",
+  "layer": "raw",
+  "runs": 2,
+  "first_run_s": 81.46506570000201,
+  "median_s": 84.4007727499993,
+  "p95_s": 87.3364797999966,
+  "peak_rss_mb": 3987.56640625,
+  "layer_size_mb": 13995.5,
+  "rows": 28,
+  "digest": "9360076efad16f191e38917a6518b4af",
+  "threads": 4,
+  "source": "2019-*.csv"
+}

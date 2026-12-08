@@ -1,0 +1,14 @@
+{
+  "query": "daily_funnel",
+  "layer": "raw",
+  "runs": 2,
+  "first_run_s": 73.4579640999873,
+  "median_s": 90.57327324999642,
+  "p95_s": 107.68858240000554,
+  "peak_rss_mb": 4000.98046875,
+  "layer_size_mb": 13995.5,
+  "rows": 61,
+  "digest": "e42691f8e5b0293140ced0866b456254",
+  "threads": 4,
+  "source": "2019-*.csv"
+}

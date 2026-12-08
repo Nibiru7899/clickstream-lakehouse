@@ -1,0 +1,14 @@
+{
+  "query": "top_abandoned_categories",
+  "layer": "raw",
+  "runs": 2,
+  "first_run_s": 17.54706699999224,
+  "median_s": 17.028465449999203,
+  "p95_s": 17.54706699999224,
+  "peak_rss_mb": 1306.40234375,
+  "layer_size_mb": 13995.5,
+  "rows": 20,
+  "digest": "634c628691b28f8a5642bba1cbd37b2a",
+  "threads": 4,
+  "source": "2019-*.csv"
+}

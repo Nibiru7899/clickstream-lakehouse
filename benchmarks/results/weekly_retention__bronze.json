@@ -1,0 +1,14 @@
+{
+  "query": "weekly_retention",
+  "layer": "bronze",
+  "runs": 2,
+  "first_run_s": 72.96487120000529,
+  "median_s": 73.09760335000465,
+  "p95_s": 73.230335500004,
+  "peak_rss_mb": 3852.55078125,
+  "layer_size_mb": 1858.0,
+  "rows": 28,
+  "digest": "9360076efad16f191e38917a6518b4af",
+  "threads": 4,
+  "source": "bronze"
+}

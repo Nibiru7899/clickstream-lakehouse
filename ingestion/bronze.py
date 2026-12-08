@@ -2,10 +2,14 @@
 
 Every row is classified once. Rows with a hard-rule violation go to quarantine with a
 `reject_reason`; the rest go to Bronze, typed, partitioned by `event_date` (UTC).
-Re-running a month replaces only that month's partitions.
+Each source file (a "batch", e.g. one monthly export) writes Parquet files named after itself
+inside the shared daily partitions, so two batches that both contain events for the same day
+(late-arriving data, overlapping exports) never overwrite each other. Re-running a batch replaces
+only that batch's files.
 """
 
 import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -17,6 +21,9 @@ import structlog
 from ingestion.config import Reconciliation, Settings
 
 log = structlog.get_logger()
+
+# A batch id names one source file, for example "2019-Oct". It becomes part of file names.
+BATCH_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*")
 
 RAW_COLUMNS = {
     "event_time": "VARCHAR",
@@ -99,6 +106,7 @@ def find_raw(settings: Settings, month: str) -> Path:
 
 
 def ingest_month(csv_path: Path, month: str, settings: Settings) -> Reconciliation:
+    batch_prefix(month)  # validate the id before it is used in any path
     started = time.perf_counter()
     work = settings.tmp_dir / f"ingest_{month}"
     if work.exists():
@@ -121,7 +129,8 @@ def ingest_month(csv_path: Path, month: str, settings: Settings) -> Reconciliati
     con.execute(
         f"COPY ({BRONZE_SELECT.format(classified=classified.as_posix())}) "
         f"TO '{new_bronze.as_posix()}' (FORMAT parquet, COMPRESSION zstd, "
-        "PARTITION_BY (event_date), ROW_GROUP_SIZE 1000000)"
+        f"PARTITION_BY (event_date), ROW_GROUP_SIZE 1000000, "
+        f"FILENAME_PATTERN '{batch_prefix(month)}{{i}}')"
     )
     con.execute(
         "COPY (SELECT event_time, event_type, product_id, category_id, category_code, brand, "
@@ -179,20 +188,45 @@ def ingest_month(csv_path: Path, month: str, settings: Settings) -> Reconciliati
     return rec
 
 
+def batch_prefix(batch: str) -> str:
+    """File-name prefix that marks which batch wrote a Bronze file."""
+    if not BATCH_ID.fullmatch(batch):
+        raise ValueError(f"batch id must match {BATCH_ID.pattern!r}, got {batch!r}")
+    return f"{batch}__"
+
+
+# Files written before batch prefixes existed used DuckDB's default name. They are removed from
+# any day a batch rewrites, so re-ingesting old data migrates it to the prefixed layout.
+LEGACY_PATTERN = "data_*.parquet"
+
+
 def _swap_in(
     settings: Settings, month: str, new_bronze: Path, quarantine_tmp: Path, dates: list[str]
 ) -> None:
-    """Replace only this month's partitions: drop the ones it wrote last time, then move in."""
+    """Replace only this batch's files: drop what it wrote last time, then move the new ones in.
+
+    Other batches' files in the same daily folder are left alone.
+    """
     settings.bronze_dir.mkdir(parents=True, exist_ok=True)
     settings.quarantine_dir.mkdir(parents=True, exist_ok=True)
+    prefix = batch_prefix(month)
     manifest = settings.bronze_dir / f"_manifest_{month}.json"
-    if manifest.exists():
-        for d in json.loads(manifest.read_text()):
-            shutil.rmtree(settings.bronze_dir / f"event_date={d}", ignore_errors=True)
+    old_dates: list[str] = json.loads(manifest.read_text()) if manifest.exists() else []
+    for d in sorted(set(old_dates) | set(dates)):
+        target = settings.bronze_dir / f"event_date={d}"
+        if not target.exists():
+            continue
+        for f in [*target.glob(f"{prefix}*.parquet"), *target.glob(LEGACY_PATTERN)]:
+            f.unlink()
     for d in dates:
         target = settings.bronze_dir / f"event_date={d}"
-        shutil.rmtree(target, ignore_errors=True)
-        shutil.move(str(new_bronze / f"event_date={d}"), str(target))
+        target.mkdir(exist_ok=True)
+        for f in sorted((new_bronze / f"event_date={d}").glob("*.parquet")):
+            shutil.move(str(f), str(target / f.name))
+    for d in set(old_dates) - set(dates):
+        target = settings.bronze_dir / f"event_date={d}"
+        if target.exists() and not any(target.iterdir()):
+            target.rmdir()
     manifest.write_text(json.dumps(dates))
     q_target = settings.quarantine_dir / f"{month}.parquet"
     q_target.unlink(missing_ok=True)

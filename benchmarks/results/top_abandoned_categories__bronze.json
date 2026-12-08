@@ -1,0 +1,14 @@
+{
+  "query": "top_abandoned_categories",
+  "layer": "bronze",
+  "runs": 2,
+  "first_run_s": 6.159542099994724,
+  "median_s": 6.077284949991736,
+  "p95_s": 6.159542099994724,
+  "peak_rss_mb": 1802.8671875,
+  "layer_size_mb": 1858.0,
+  "rows": 20,
+  "digest": "54b213924ee3819978cf06830916064a",
+  "threads": 4,
+  "source": "bronze"
+}

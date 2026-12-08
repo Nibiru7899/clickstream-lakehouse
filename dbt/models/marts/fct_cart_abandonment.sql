@@ -53,7 +53,8 @@ carts as (
     from with_next_purchase
     where event_type = 'cart'
     qualify row_number() over (
-        partition by user_id, product_id, event_date order by event_time
+        partition by user_id, product_id, event_date
+        order by event_time, price  -- price breaks same-second ties deterministically
     ) = 1
 
 )

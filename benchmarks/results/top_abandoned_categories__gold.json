@@ -1,0 +1,14 @@
+{
+  "query": "top_abandoned_categories",
+  "layer": "gold",
+  "runs": 2,
+  "first_run_s": 0.020133800004259683,
+  "median_s": 0.013360150005610194,
+  "p95_s": 0.020133800004259683,
+  "peak_rss_mb": 78.109375,
+  "layer_size_mb": 10284.3,
+  "rows": 20,
+  "digest": "634c628691b28f8a5642bba1cbd37b2a",
+  "threads": 4,
+  "source": "gold"
+}

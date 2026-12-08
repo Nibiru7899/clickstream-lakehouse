@@ -1,0 +1,14 @@
+{
+  "query": "weekly_retention",
+  "layer": "gold",
+  "runs": 2,
+  "first_run_s": 0.014134800003375858,
+  "median_s": 0.009465300005103927,
+  "p95_s": 0.014134800003375858,
+  "peak_rss_mb": 74.9140625,
+  "layer_size_mb": 10284.3,
+  "rows": 28,
+  "digest": "9360076efad16f191e38917a6518b4af",
+  "threads": 4,
+  "source": "gold"
+}
