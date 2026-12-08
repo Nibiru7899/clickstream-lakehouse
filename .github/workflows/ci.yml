@@ -13,4 +13,6 @@ jobs:
       - run: uv run pytest -q
       - run: uv run dbt deps --project-dir dbt --profiles-dir dbt
       - run: uv run python -m ingestion.cli ingest --month 2019-Oct --file tests/fixtures/events_sample.csv.gz --data-dir data/tmp/ci
-      - run: uv run dbt build --project-dir dbt --profiles-dir dbt --target ci --full-refresh --vars "{bronze_glob: ../data/tmp/ci/bronze/*/*.parquet, quarantine_glob: ../data/tmp/ci/quarantine/*.parquet}"
+      - run: >-
+          uv run dbt build --project-dir dbt --profiles-dir dbt --target ci --full-refresh
+          --vars "{bronze_glob: ../data/tmp/ci/bronze/*/*.parquet, quarantine_glob: ../data/tmp/ci/quarantine/*.parquet}"
